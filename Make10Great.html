@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Make 10 Game</title>
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(to bottom, #87CEEB 0%, #E0F6FF 50%, #F5DEB3 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 100vh;
+    margin: 0;
+    padding: 30px 20px;
+    color: #2C5F7C;
+    position: relative;
+  }
+
+  h1 {
+    font-size: 2.5rem;
+    margin-bottom: 20px;
+    color: #fff;
+    text-shadow: 3px 3px 6px rgba(44, 95, 124, 0.3);
+    letter-spacing: 2px;
+  }
+
+  .mode-selector {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 25px;
+  }
+
+  .mode-btn {
+    background: rgba(255, 255, 255, 0.8);
+    color: #2C5F7C;
+    padding: 12px 24px;
+    font-size: 1.1rem;
+    border-radius: 12px;
+    border: 2px solid #B0E0E6;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.3s ease;
+  }
+
+  .mode-btn:hover {
+    background: rgba(255, 255, 255, 1);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  }
+
+  .mode-btn.active {
+    background: linear-gradient(135deg, #4A90E2, #20B2AA);
+    color: white;
+    border-color: #fff;
+  }
+
+  .mode-btn.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background: rgba(200, 200, 200, 0.8);
+    color: #999;
+  }
+
+  .mode-btn.disabled:hover {
+    transform: none;
+    box-shadow: none;
+  }
+
+  #giveUpBtn {
+    position: fixed;
+    top: 15px;
+    right: 15px;
+    background: #FF7F50;
+    color: #fff;
+    padding: 10px 18px;
+    font-size: 1rem;
+    border-radius: 12px;
+    border: 2px solid #fff;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+  }
+
+  #giveUpBtn:hover {
+    background: #FF6347;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+  }
+
+  #playAgainBtn {
+    position: fixed;
+    top: 15px;
+    left: 15px;
+    background: #20B2AA;
+    color: #fff;
+    padding: 10px 18px;
+    font-size: 1rem;
+    border-radius: 12px;
+    border: 2px solid #fff;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+    display: none;
+  }
+
+  #playAgainBtn.show {
+    display: block;
+  }
+
+  #playAgainBtn:hover {
+    background: #1E9E96;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+  }
+
+  .warmup-screen {
+    background: rgba(255, 255, 255, 0.95);
+    padding: 30px 40px;
+    border-radius: 20px;
+    box-shadow: 0px 8px 30px rgba(44, 95, 124, 0.3);
+    text-align: center;
+    max-width: 450px;
+    width: 100%;
+    margin-bottom: 25px;
+    border: 2px solid #B0E0E6;
+    display: none;
+  }
+
+  .warmup-screen.show {
+    display: block;
+  }
+
+  .warmup-screen h2 {
+    color: #2C5F7C;
+    margin-bottom: 20px;
+    font-size: 1.8rem;
+  }
+
+  .warmup-screen p {
+    color: #2C5F7C;
+    line-height: 1.6;
+    margin-bottom: 15px;
+    font-size: 1rem;
+  }
+
+  .warmup-screen ul {
+    text-align: left;
+    margin: 20px auto;
+    max-width: 350px;
+    color: #2C5F7C;
+  }
+
+  .warmup-screen li {
+    margin-bottom: 10px;
+    line-height: 1.5;
+  }
+
+  #startDailyBtn {
+    background: linear-gradient(135deg, #4A90E2, #20B2AA);
+    color: #fff;
+    font-weight: bold;
+    font-size: 1.2rem;
+    padding: 15px 30px;
+    margin-top: 20px;
+    box-shadow: 0 4px 15px rgba(74, 144, 226, 0.4);
+  }
+
+  #startDailyBtn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(74, 144, 226, 0.6);
+  }
+
+  .completed-screen {
+    background: rgba(255, 255, 255, 0.95);
+    padding: 30px 40px;
+    border-radius: 20px;
+    box-shadow: 0px 8px 30px rgba(44, 95, 124, 0.3);
+    text-align: center;
+    max-width: 450px;
+    width: 100%;
+    margin-bottom: 25px;
+    border: 2px solid #B0E0E6;
+    display: none;
+  }
+
+  .completed-screen.show {
+    display: block;
+  }
+
+  .completed-screen h2 {
+    color: #2C5F7C;
+    margin-bottom: 15px;
+    font-size: 1.8rem;
+  }
+
+  .completed-screen p {
+    color: #2C5F7C;
+    font-size: 1.1rem;
+    margin-bottom: 15px;
+  }
+
+  #debugResetBtn {
+    background: #ff0000;
+    color: white;
+    font-size: 0.9rem;
+    padding: 8px 15px;
+    margin-top: 20px;
+    opacity: 0.7;
+  }
+
+  #debugResetBtn:hover {
+    opacity: 1;
+    background: #cc0000;
+  }
+
+  .puzzle-container {
+    background: rgba(255, 255, 255, 0.95);
+    padding: 25px 35px;
+    border-radius: 20px;
+    box-shadow: 0px 8px 30px rgba(44, 95, 124, 0.3);
+    text-align: center;
+    max-width: 350px;
+    width: 100%;
+    margin-bottom: 25px;
+    border: 2px solid #B0E0E6;
+    transition: filter 0.3s ease;
+  }
+
+  .puzzle-container.blurred {
+    filter: blur(10px);
+    pointer-events: none;
+  }
+
+  #timer {
+    font-size: 1.5rem;
+    color: #2C5F7C;
+    font-weight: bold;
+    margin-bottom: 15px;
+    display: none;
+  }
+
+  #timer.show {
+    display: block;
+  }
+
+  #puzzle {
+    font-size: 2rem;
+    margin-bottom: 15px;
+    display: block;
+    color: #2C5F7C;
+    font-weight: bold;
+    letter-spacing: 8px;
+  }
+
+  input {
+    width: 80%;
+    padding: 10px;
+    font-size: 1.1rem;
+    margin-bottom: 10px;
+    border-radius: 12px;
+    border: 2px solid #87CEEB;
+    text-align: center;
+    background: #F0F8FF;
+  }
+
+  input:focus {
+    outline: none;
+    border-color: #20B2AA;
+    box-shadow: 0 0 8px rgba(32, 178, 170, 0.3);
+  }
+
+  button {
+    padding: 12px;
+    font-size: 1rem;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  #submitBtn {
+    background: linear-gradient(135deg, #4A90E2, #20B2AA);
+    color: #fff;
+    margin-top: 8px;
+    font-weight: bold;
+    box-shadow: 0 3px 12px rgba(74, 144, 226, 0.4);
+  }
+
+  #submitBtn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(74, 144, 226, 0.6);
+  }
+
+  #feedback {
+    margin-top: 15px;
+    font-size: 1.1rem;
+    font-weight: bold;
+  }
+
+  .share-container {
+    margin-top: 15px;
+    display: none;
+  }
+
+  .share-container.show {
+    display: block;
+  }
+
+  #shareBtn {
+    background: linear-gradient(135deg, #FF7F50, #FFA07A);
+    color: white;
+    font-weight: bold;
+    margin-top: 10px;
+  }
+
+  #shareBtn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(255, 127, 80, 0.5);
+  }
+
+  .number-keypad {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 18px;
+    padding: 15px;
+    background: rgba(176, 224, 230, 0.6);
+    border-radius: 15px;
+    max-width: 400px;
+    width: 100%;
+    box-shadow: 0 3px 15px rgba(44, 95, 124, 0.2);
+    border: 2px solid rgba(255, 255, 255, 0.5);
+    transition: filter 0.3s ease;
+  }
+
+  .number-keypad.blurred {
+    filter: blur(10px);
+    pointer-events: none;
+  }
+
+  .operator-keypad {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 15px;
+    background: rgba(245, 222, 179, 0.6);
+    border-radius: 15px;
+    max-width: 500px;
+    width: 100%;
+    box-shadow: 0 3px 15px rgba(44, 95, 124, 0.2);
+    border: 2px solid rgba(255, 255, 255, 0.5);
+    transition: filter 0.3s ease;
+  }
+
+  .operator-keypad.blurred {
+    filter: blur(10px);
+    pointer-events: none;
+  }
+
+  .number-keypad button {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, #4A90E2, #5DADE2);
+    color: white;
+    font-weight: bold;
+    font-size: 1.3rem;
+    border: 2px solid #fff;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+  }
+
+  .number-keypad button:hover {
+    background: linear-gradient(135deg, #357ABD, #4A90E2);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 12px rgba(0,0,0,0.3);
+  }
+
+  .number-keypad button.disabled {
+    background: linear-gradient(135deg, #B0BEC5, #CFD8DC);
+    color: #78909C;
+    cursor: not-allowed;
+    border: 2px solid #ECEFF1;
+  }
+
+  .number-keypad button.disabled:hover {
+    background: linear-gradient(135deg, #B0BEC5, #CFD8DC);
+    transform: none;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+  }
+
+  .operator-keypad button {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, #FF7F50, #FFA07A);
+    color: white;
+    font-weight: bold;
+    font-size: 1.3rem;
+    border: 2px solid #fff;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+  }
+
+  .operator-keypad button:hover {
+    background: linear-gradient(135deg, #E6744A, #FF7F50);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 12px rgba(0,0,0,0.3);
+  }
+</style>
+</head>
+<body>
+
+<h1>Make 10</h1>
+
+<div class="mode-selector">
+  <button class="mode-btn active" onclick="setMode('daily')">📅 Daily Puzzle</button>
+  <button class="mode-btn" id="zenModeBtn" onclick="setMode('infinite')">🧘 Zen Mode</button>
+</div>
+
+<button id="playAgainBtn" class="" onclick="startNewGame()">🔄 New Puzzle</button>
+<button id="giveUpBtn" onclick="giveUp()">💡 Give Up</button>
+
+<div class="warmup-screen" id="warmupScreen">
+  <h2>📅 Daily Puzzle</h2>
+  <p><strong>How to Play:</strong></p>
+  <ul>
+    <li>🎯 Use all 4 numbers to make 10</li>
+    <li>🔢 Numbers must be used in order</li>
+    <li>🔣 Use operators: +, -, *, / and ( )</li>
+    <li>⏱️ Your time will be recorded</li>
+    <li>🌍 Everyone gets the same puzzle today!</li>
+    <li>🎮 You can only play once per day</li>
+  </ul>
+  <button id="startDailyBtn" onclick="startDailyPuzzle()">🚀 Start Timer</button>
+</div>
+
+<div class="completed-screen" id="completedScreen">
+  <h2>✅ Already Completed!</h2>
+  <p>You've already solved today's Daily Puzzle.</p>
+  <p id="dailyResultText"></p>
+  <p>Come back tomorrow for a new challenge! 🌅</p>
+  <button id="shareBtn2" onclick="shareResult()" style="background: linear-gradient(135deg, #FF7F50, #FFA07A); color: white; font-weight: bold; margin-top: 15px;">📤 Share Result</button>
+  <button id="debugResetBtn" onclick="resetDailyPuzzle()">🔧 DEBUG: Reset Daily</button>
+</div>
+
+<div class="puzzle-container" id="puzzleContainer">
+  <div id="timer" class=""></div>
+  <span id="puzzle">0000</span>
+  <input type="text" id="playerInput" placeholder="Enter your equation" />
+  <button id="submitBtn" onclick="checkAnswer()">Submit</button>
+  <p id="feedback"></p>
+  <div class="share-container" id="shareContainer">
+    <button id="shareBtn" onclick="shareResult()">📤 Share Result</button>
+  </div>
+</div>
+
+<div class="number-keypad" id="numberKeypad">
+  <!-- Numbers will be dynamically added here -->
+</div>
+
+<div class="operator-keypad">
+  <button data-value="+" onclick="addToInput(this)">+</button>
+  <button data-value="-" onclick="addToInput(this)">-</button>
+  <button data-value="*" onclick="addToInput(this)">*</button>
+  <button data-value="/" onclick="addToInput(this)">/</button>
+  <button data-value="(" onclick="addToInput(this)">(</button>
+  <button data-value=")" onclick="addToInput(this)">)</button>
+  <button onclick="deleteLast()">⌫</button>
+</div>
+
+<script>
+let puzzle = "";
+let currentMode = "daily";
+let timerInterval = null;
+let startTime = null;
+let finalTime = null;
+let dailyCompleted = false;
+let dailyPuzzleStarted = false;
+
+function generateExpressions(nums) {
+  if (nums.length === 1) return [nums[0]];
+
+  let expressions = [];
+  for (let i = 1; i < nums.length; i++) {
+    let leftParts = generateExpressions(nums.slice(0, i));
+    let rightParts = generateExpressions(nums.slice(i));
+
+    for (let left of leftParts) {
+      for (let right of rightParts) {
+        expressions.push(`(${left}+${right})`);
+        expressions.push(`(${left}-${right})`);
+        expressions.push(`(${left}*${right})`);
+        expressions.push(`(${left}/${right})`);
+      }
+    }
+  }
+  return expressions;
+}
+
+function canMakeTen(digits) {
+  const expressions = generateExpressions(digits);
+  for (let expr of expressions) {
+    try {
+      if (Math.abs(eval(expr) - 10) < 1e-6) {
+        return true;
+      }
+    } catch {}
+  }
+  return false;
+}
+
+function generatePuzzle() {
+  let digits;
+  let attempts = 0;
+  const maxAttempts = 1000;
+  
+  do {
+    digits = [];
+    for (let i = 0; i < 4; i++) {
+      digits.push(Math.floor(Math.random() * 9) + 1);
+    }
+    attempts++;
+    
+    if (attempts >= maxAttempts) {
+      digits = [1, 2, 3, 4];
+      break;
+    }
+  } while (!canMakeTen(digits));
+  
+  return digits.join('');
+}
+
+function getDailyPuzzle() {
+  // Generate puzzle based on today's date (same for everyone worldwide)
+  const today = new Date();
+  const dayOfYear = Math.floor((today - new Date(today.getFullYear(), 0, 0)) / 86400000);
+  
+  // Seed random number generator with day of year
+  let seed = dayOfYear + 2025;
+  const seededRandom = () => {
+    seed = (seed * 9301 + 49297) % 233280;
+    return seed / 233280;
+  };
+  
+  let digits;
+  let attempts = 0;
+  const maxAttempts = 1000;
+  
+  do {
+    digits = [];
+    for (let i = 0; i < 4; i++) {
+      digits.push(Math.floor(seededRandom() * 9) + 1);
+    }
+    attempts++;
+    
+    if (attempts >= maxAttempts) {
+      digits = [1, 2, 3, 4];
+      break;
+    }
+  } while (!canMakeTen(digits));
+  
+  return digits.join('');
+}
+
+function setMode(mode) {
+  // Don't allow switching to Zen if daily isn't completed
+  if (mode === 'infinite' && !dailyCompleted) {
+    return;
+  }
+  
+  currentMode = mode;
+  
+  // Update button styles
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.classList.remove('active');
+  });
+  event.target.classList.add('active');
+  
+  if (mode === 'daily') {
+    // Check if daily puzzle already completed
+    checkDailyCompletion();
+  } else {
+    // Zen mode - always available after daily is done
+    document.getElementById('warmupScreen').classList.remove('show');
+    document.getElementById('completedScreen').classList.remove('show');
+    document.getElementById('puzzleContainer').style.display = 'block';
+    document.getElementById('playAgainBtn').classList.add('show');
+    document.getElementById('timer').classList.remove('show');
+    
+    // Remove any blur from keypads
+    document.getElementById('numberKeypad').classList.remove('blurred');
+    document.querySelector('.operator-keypad').classList.remove('blurred');
+    document.getElementById('puzzleContainer').classList.remove('blurred');
+    
+    startNewGame();
+  }
+}
+
+function checkDailyCompletion() {
+  const today = new Date().toDateString();
+  const savedDate = localStorage.getItem('dailyPuzzleDate');
+  const savedCompleted = localStorage.getItem('dailyPuzzleCompleted');
+  const savedTime = localStorage.getItem('dailyPuzzleTime');
+  const savedPuzzle = localStorage.getItem('dailyPuzzleNumbers');
+  const savedStartTime = localStorage.getItem('dailyPuzzleStartTime');
+  
+  // Check if there's an ongoing puzzle that was started
+  if (savedStartTime && (!savedCompleted || savedCompleted !== 'true')) {
+    const elapsed = Date.now() - parseInt(savedStartTime);
+    const elapsedSeconds = elapsed / 1000;
+    
+    // If more than 10 minutes have passed, auto-complete
+    if (elapsedSeconds >= 600) {
+      localStorage.setItem('dailyPuzzleDate', today);
+      localStorage.setItem('dailyPuzzleCompleted', 'true');
+      localStorage.setItem('dailyPuzzleTime', '600.00');
+      localStorage.setItem('dailyPuzzleNumbers', getDailyPuzzle());
+      localStorage.removeItem('dailyPuzzleStartTime');
+      
+      dailyCompleted = true;
+      document.getElementById('zenModeBtn').classList.remove('disabled');
+      
+      // Show completed screen
+      showCompletedScreen('600.00', getDailyPuzzle());
+      return;
+    } else {
+      // Resume the timer from where it left off
+      dailyPuzzleStarted = true;
+      dailyCompleted = false;
+      document.getElementById('warmupScreen').classList.remove('show');
+      document.getElementById('completedScreen').classList.remove('show');
+      document.getElementById('puzzleContainer').style.display = 'block';
+      document.getElementById('timer').classList.add('show');
+      document.getElementById('zenModeBtn').classList.add('disabled');
+      
+      // Remove blur
+      document.getElementById('numberKeypad').classList.remove('blurred');
+      document.querySelector('.operator-keypad').classList.remove('blurred');
+      document.getElementById('puzzleContainer').classList.remove('blurred');
+      
+      puzzle = getDailyPuzzle();
+      document.getElementById('puzzle').innerText = puzzle;
+      document.getElementById('playerInput').value = "";
+      document.getElementById('feedback').innerText = "";
+      updateKeypad();
+      
+      // Resume timer
+      startTime = parseInt(savedStartTime);
+      const timerEl = document.getElementById('timer');
+      timerInterval = setInterval(() => {
+        const elapsedNow = Date.now() - startTime;
+        const seconds = Math.floor(elapsedNow / 1000);
+        const milliseconds = Math.floor((elapsedNow % 1000) / 10);
+        
+        if (seconds >= 600) {
+          stopTimer();
+          finalTime = "600.00";
+          const feedback = document.getElementById('feedback');
+          feedback.innerText = "Time exceeded 10 minutes. Puzzle auto-completed.";
+          feedback.style.color = "orange";
+          
+          const today = new Date().toDateString();
+          localStorage.setItem('dailyPuzzleDate', today);
+          localStorage.setItem('dailyPuzzleCompleted', 'true');
+          localStorage.setItem('dailyPuzzleTime', finalTime);
+          localStorage.setItem('dailyPuzzleNumbers', puzzle);
+          localStorage.removeItem('dailyPuzzleStartTime');
+          dailyCompleted = true;
+          document.getElementById('zenModeBtn').classList.remove('disabled');
+          return;
+        }
+        
+        timerEl.textContent = `⏱️ ${seconds}.${milliseconds.toString().padStart(2, '0')}s`;
+      }, 10);
+      
+      return;
+    }
+  }
+  
+  if (savedDate === today && savedCompleted === 'true') {
+    // Already completed today
+    dailyCompleted = true;
+    dailyPuzzleStarted = false;
+    
+    // Enable Zen mode
+    document.getElementById('zenModeBtn').classList.remove('disabled');
+    
+    showCompletedScreen(savedTime, savedPuzzle);
+  } else {
+    // New day or not completed yet
+    dailyCompleted = false;
+    dailyPuzzleStarted = false;
+    document.getElementById('completedScreen').classList.remove('show');
+    document.getElementById('puzzleContainer').style.display = 'none';
+    document.getElementById('warmupScreen').classList.add('show');
+    document.getElementById('playAgainBtn').classList.remove('show');
+    document.getElementById('timer').classList.add('show');
+    
+    // Disable Zen mode until daily is completed
+    document.getElementById('zenModeBtn').classList.add('disabled');
+    
+    // Blur the keypads and puzzle during warmup
+    document.getElementById('numberKeypad').classList.add('blurred');
+    document.querySelector('.operator-keypad').classList.add('blurred');
+    document.getElementById('puzzleContainer').classList.add('blurred');
+    
+    // Generate puzzle ahead of time but keep it hidden
+    puzzle = getDailyPuzzle();
+    document.getElementById('puzzle').innerText = puzzle;
+    updateKeypad();
+  }
+}
+
+function showCompletedScreen(time, puzzleNums) {
+  document.getElementById('warmupScreen').classList.remove('show');
+  document.getElementById('puzzleContainer').style.display = 'none';
+  document.getElementById('completedScreen').classList.add('show');
+  document.getElementById('playAgainBtn').classList.remove('show');
+  document.getElementById('dailyResultText').textContent = `⏱️ Your time: ${time}s | 🌊 ${puzzleNums}`;
+  finalTime = time;
+  puzzle = puzzleNums;
+  
+  // Remove blur from keypads
+  document.getElementById('numberKeypad').classList.remove('blurred');
+  document.querySelector('.operator-keypad').classList.remove('blurred');
+  document.getElementById('puzzleContainer').classList.remove('blurred');
+}
+
+function startDailyPuzzle() {
+  dailyPuzzleStarted = true;
+  document.getElementById('warmupScreen').classList.remove('show');
+  document.getElementById('puzzleContainer').style.display = 'block';
+  
+  // Remove blur
+  document.getElementById('numberKeypad').classList.remove('blurred');
+  document.querySelector('.operator-keypad').classList.remove('blurred');
+  document.getElementById('puzzleContainer').classList.remove('blurred');
+  
+  // Puzzle already generated, just reset input
+  document.getElementById('playerInput').value = "";
+  document.getElementById('feedback').innerText = "";
+  document.getElementById('shareContainer').classList.remove('show');
+  
+  // Start timer
+  document.getElementById('timer').textContent = "⏱️ 0.00s";
+  startTimer();
+}
+
+function startTimer() {
+  // Save start time to localStorage
+  startTime = Date.now();
+  localStorage.setItem('dailyPuzzleStartTime', startTime.toString());
+  
+  const timerEl = document.getElementById('timer');
+  
+  timerInterval = setInterval(() => {
+    const elapsed = Date.now() - startTime;
+    const seconds = Math.floor(elapsed / 1000);
+    const milliseconds = Math.floor((elapsed % 1000) / 10);
+    
+    // If over 10 minutes (600 seconds), auto-complete
+    if (seconds >= 600) {
+      stopTimer();
+      finalTime = "600.00";
+      const feedback = document.getElementById('feedback');
+      feedback.innerText = "Time exceeded 10 minutes. Puzzle auto-completed.";
+      feedback.style.color = "orange";
+      
+      // Mark as completed
+      const today = new Date().toDateString();
+      localStorage.setItem('dailyPuzzleDate', today);
+      localStorage.setItem('dailyPuzzleCompleted', 'true');
+      localStorage.setItem('dailyPuzzleTime', finalTime);
+      localStorage.setItem('dailyPuzzleNumbers', puzzle);
+      localStorage.removeItem('dailyPuzzleStartTime');
+      dailyCompleted = true;
+      
+      // Enable Zen mode
+      document.getElementById('zenModeBtn').classList.remove('disabled');
+      
+      return;
+    }
+    
+    timerEl.textContent = `⏱️ ${seconds}.${milliseconds.toString().padStart(2, '0')}s`;
+  }, 10);
+}
+
+function stopTimer() {
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    const elapsed = Date.now() - startTime;
+    finalTime = (elapsed / 1000).toFixed(2);
+    
+    // Clear start time from localStorage
+    localStorage.removeItem('dailyPuzzleStartTime');
+  }
+}
+
+function startNewGame() {
+  // Only allow in infinite mode
+  if (currentMode === 'daily') {
+    return;
+  }
+  
+  // Stop any existing timer
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+  
+  puzzle = generatePuzzle();
+  
+  document.getElementById('puzzle').innerText = puzzle;
+  document.getElementById('playerInput').value = "";
+  document.getElementById('feedback').innerText = "";
+  document.getElementById('shareContainer').classList.remove('show');
+  
+  // Update the number keypad
+  updateKeypad();
+}
+
+function updateKeypad() {
+  const puzzleDigits = puzzle.split('');
+  const numberKeypad = document.getElementById('numberKeypad');
+  numberKeypad.innerHTML = '';
+  
+  puzzleDigits.forEach((digit, index) => {
+    const button = document.createElement('button');
+    button.dataset.value = digit;
+    button.dataset.index = index;
+    button.textContent = digit;
+    button.onclick = function() { addNumberToInput(this); };
+    
+    if (index > 0) {
+      button.classList.add('disabled');
+      button.disabled = true;
+    }
+    
+    numberKeypad.appendChild(button);
+  });
+}
+
+function addNumberToInput(button) {
+  if (button.disabled) return;
+  
+  const input = document.getElementById('playerInput');
+  input.value += button.dataset.value;
+  
+  button.classList.add('disabled');
+  button.disabled = true;
+  
+  const currentIndex = parseInt(button.dataset.index);
+  const nextIndex = currentIndex + 1;
+  const numberKeypad = document.getElementById('numberKeypad');
+  const nextButton = numberKeypad.querySelector(`button[data-index="${nextIndex}"]`);
+  
+  if (nextButton) {
+    nextButton.classList.remove('disabled');
+    nextButton.disabled = false;
+  }
+}
+
+function addToInput(button) {
+  const input = document.getElementById('playerInput');
+  input.value += button.dataset.value;
+}
+
+function deleteLast() {
+  const input = document.getElementById('playerInput');
+  const lastChar = input.value.slice(-1);
+  input.value = input.value.slice(0, -1);
+  
+  if (/\d/.test(lastChar)) {
+    updateNumberKeypadState();
+  }
+}
+
+function updateNumberKeypadState() {
+  const input = document.getElementById('playerInput').value;
+  const numbersUsed = input.replace(/[^0-9]/g, '').split('');
+  
+  const numberKeypad = document.getElementById('numberKeypad');
+  const buttons = numberKeypad.querySelectorAll('button');
+  
+  buttons.forEach((btn, index) => {
+    if (index < numbersUsed.length) {
+      btn.classList.add('disabled');
+      btn.disabled = true;
+    } else if (index === numbersUsed.length) {
+      btn.classList.remove('disabled');
+      btn.disabled = false;
+    } else {
+      btn.classList.add('disabled');
+      btn.disabled = true;
+    }
+  });
+}
+
+document.getElementById('playerInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    checkAnswer();
+    return;
+  }
+  
+  if (/^\d$/.test(e.key)) {
+    const input = document.getElementById('playerInput').value;
+    const numbersUsed = input.replace(/[^0-9]/g, '').split('');
+    const puzzleDigits = puzzle.split('');
+    
+    const nextIndex = numbersUsed.length;
+    if (nextIndex < puzzleDigits.length && e.key === puzzleDigits[nextIndex]) {
+      setTimeout(() => {
+        updateNumberKeypadState();
+      }, 0);
+    } else {
+      e.preventDefault();
+    }
+  }
+});
+
+function checkAnswer() {
+  const input = document.getElementById('playerInput').value;
+  const feedback = document.getElementById('feedback');
+
+  if (!/^[0-9+\-*/()]+$/.test(input)) {
+    feedback.innerText = "Invalid characters used!";
+    feedback.style.color = "red";
+    return;
+  }
+
+  let result;
+  try {
+    result = eval(input);
+  } catch {
+    feedback.innerText = "Invalid math expression!";
+    feedback.style.color = "red";
+    return;
+  }
+
+  if (Math.abs(result - 10) < 1e-6) {
+    if (currentMode === 'daily') {
+      stopTimer();
+      feedback.innerText = `Correct! 🎉 Time: ${finalTime}s`;
+      document.getElementById('shareContainer').classList.add('show');
+      
+      // Save completion to localStorage
+      const today = new Date().toDateString();
+      localStorage.setItem('dailyPuzzleDate', today);
+      localStorage.setItem('dailyPuzzleCompleted', 'true');
+      localStorage.setItem('dailyPuzzleTime', finalTime);
+      localStorage.setItem('dailyPuzzleNumbers', puzzle);
+      localStorage.removeItem('dailyPuzzleStartTime');
+      dailyCompleted = true;
+      
+      // Enable Zen mode
+      document.getElementById('zenModeBtn').classList.remove('disabled');
+    } else {
+      feedback.innerText = "Correct! 🎉";
+    }
+    feedback.style.color = "green";
+  } else {
+    feedback.innerText = "Incorrect. Try again!";
+    feedback.style.color = "red";
+  }
+}
+
+function shareResult() {
+  const today = new Date().toLocaleDateString();
+  const shareText = `Make 10 Daily Puzzle ${today}\n⏱️ Time: ${finalTime}s\n🌊 ${puzzle}\n\nPlay at: [Your URL]`;
+  
+  if (navigator.share) {
+    navigator.share({
+      text: shareText
+    }).catch(() => {});
+  } else {
+    navigator.clipboard.writeText(shareText).then(() => {
+      const btn = document.getElementById('shareBtn');
+      const oldText = btn.textContent;
+      btn.textContent = '✅ Copied!';
+      setTimeout(() => {
+        btn.textContent = oldText;
+      }, 2000);
+    });
+  }
+}
+
+function giveUp() {
+  const feedback = document.getElementById('feedback');
+  const digits = puzzle.split('');
+  const expressions = generateExpressions(digits);
+
+  for (let expr of expressions) {
+    try {
+      if (Math.abs(eval(expr) - 10) < 1e-6) {
+        feedback.innerText = "Solution: " + expr;
+        feedback.style.color = "blue";
+        
+        if (currentMode === 'daily') {
+          stopTimer();
+          // Mark as completed (with gave up status)
+          const today = new Date().toDateString();
+          localStorage.setItem('dailyPuzzleDate', today);
+          localStorage.setItem('dailyPuzzleCompleted', 'true');
+          localStorage.setItem('dailyPuzzleTime', 'gave up');
+          localStorage.setItem('dailyPuzzleNumbers', puzzle);
+          localStorage.removeItem('dailyPuzzleStartTime');
+          dailyCompleted = true;
+          
+          // Enable Zen mode
+          document.getElementById('zenModeBtn').classList.remove('disabled');
+        }
+        return;
+      }
+    } catch {}
+  }
+
+  feedback.innerText = "No solution found!";
+  feedback.style.color = "red";
+}
+
+// DEBUG function to reset daily puzzle (remove this later)
+function resetDailyPuzzle() {
+  localStorage.removeItem('dailyPuzzleDate');
+  localStorage.removeItem('dailyPuzzleCompleted');
+  localStorage.removeItem('dailyPuzzleTime');
+  localStorage.removeItem('dailyPuzzleNumbers');
+  
+  // Restart daily mode
+  setMode('daily');
+  
+  // Re-activate the daily button
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.classList.remove('active');
+    if (btn.textContent.includes('Daily')) {
+      btn.classList.add('active');
+    }
+  });
+}
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', () => {
+  // Start with daily mode
+  checkDailyCompletion();
+});
+</script>
+
+</body>
+</html>
